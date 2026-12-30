@@ -486,63 +486,67 @@ if (HP) {
 document.fonts.load('40px "Luckiest Guy"').finally(() => { if (!nunggu() && !sudahMulai) mulai(); });
 window.__k = { get lenis() { return lenis; } };
 })();
-
-/* ---------- lagu pengiring: pemutar resmi YouTube dari channel Hindia ---------- */
+/* ---------- lagu pengiring: pemutar resmi Spotify ---------- */
 {
   const $ = (q, n = document) => n.querySelector(q);
   const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
-  const VIDEO = 'C2AFd1PLsF8', KERAS = 55;
+  const LAGU = '2SmKwCCSiUTjtR8I8rv6MS';
   const lagu = el(`<aside class="lagu" aria-label="Lagu pengiring">
     <button class="lagu-tombol" type="button" title="Lagu pengiring"><i class="lagu-piring" aria-hidden="true"></i><span>Nyalain lagunya</span></button>
-    <div class="lagu-kartu"><div class="lagu-layar"><div id="laguVideo"></div></div>
-      <div class="lagu-baris"><i class="lagu-piring" aria-hidden="true"></i><p><b>Berdansalah, Karir Ini Tak Ada Artinya</b>Hindia</p><button class="lagu-henti" type="button" aria-label="Matikan lagu"></button></div></div>
+    <div class="lagu-kartu"><div id="laguSpotify"></div></div>
   </aside>`);
   document.body.append(lagu);
   const tombol = $('.lagu-tombol', lagu), tulisan = $('span', tombol);
-  let pemutar = null, siap = false, mau = false, ditolak = false, gagal = false, naik;
-  let lipat;
-  const tutup = jeda => { clearTimeout(lipat); lipat = setTimeout(() => { if (mau) { lagu.classList.add('kecil'); tombol.setAttribute('aria-label', 'Lagu sedang diputar, buka pemutar'); } }, jeda); };
-  const buka = () => { clearTimeout(lipat); lagu.classList.remove('kecil'); tombol.setAttribute('aria-label', tulisan.textContent); };
-  const tanda = () => { lagu.classList.toggle('main', mau); if (!mau) buka(); };
-  const pelanKeras = () => { // volume naik perlahan supaya tidak mengagetkan
-    clearInterval(naik); let v = 0; pemutar.setVolume(0);
-    naik = setInterval(() => { v += 3; pemutar.setVolume(Math.min(v, KERAS)); if (v >= KERAS) clearInterval(naik); }, 90);
+  // mau: lagu diminta main. bunyi: Spotify melaporkan lagunya benar-benar jalan
+  let pemutar = null, siap = false, mau = false, bunyi = false, ditolak = false, gagal = false, tersembunyi = false, tunggu, lipat;
+  const tanda = () => {
+    lagu.classList.toggle('main', mau); lagu.classList.toggle('bunyi', mau && bunyi);
+    tombol.setAttribute('aria-label', mau ? 'Matikan lagu' : tulisan.textContent);
+    tombol.title = mau ? 'Matikan lagu' : 'Lagu pengiring';
   };
-  const rusak = () => { gagal = true; mau = false; tanda(); tulisan.textContent = 'Buka lagunya di YouTube'; };
+  const berhenti = () => { clearTimeout(tunggu); clearTimeout(lipat); mau = bunyi = false; ditolak = true; tanda(); };
+  const rusak = () => { gagal = true; mau = bunyi = false; tulisan.textContent = 'Buka lagunya di Spotify'; tanda(); };
+  // kalau peramban menahan suara, kartunya terbuka dulu supaya tombol Spotify bisa dipencet, lalu menutup sendiri
+  const putar = () => { pemutar.play(); clearTimeout(tunggu); tunggu = setTimeout(() => { if (mau && !bunyi) berhenti(); }, 15000); };
+  let mengulang = 0;
+  function kabar({ data }) {
+    if (mau && data.duration > 0 && data.position >= data.duration - 60) { // selesai, ulang dari awal
+      clearTimeout(lipat); clearTimeout(mengulang);
+      mengulang = setTimeout(() => { mengulang = 0; if (mau && !document.hidden) { pemutar.restart(); clearTimeout(tunggu); tunggu = setTimeout(berhenti, 15000); } }, 900);
+      return;
+    }
+    if (!data.isPaused && !data.isBuffering && data.position > 0) {
+      clearTimeout(tunggu); clearTimeout(lipat);
+      if (!mau || !bunyi) { mau = bunyi = true; ditolak = false; tulisan.textContent = 'Putar lagi lagunya'; tanda(); }
+    } else if (data.isPaused && bunyi && !tersembunyi && !mengulang) {
+      clearTimeout(lipat); lipat = setTimeout(berhenti, 2500); // dijeda dari kartu Spotify
+    }
+  }
   function muat() {
-    window.onYouTubeIframeAPIReady = () => {
-      pemutar = new YT.Player('laguVideo', {
-        width: 232, height: 200, videoId: VIDEO, host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, disablekb: 1, origin: location.origin },
-        events: {
-          onReady: () => { siap = true; pemutar.getIframe().title = 'Video lirik Berdansalah, Karir Ini Tak Ada Artinya oleh Hindia'; if (mau) { pelanKeras(); pemutar.playVideo(); } else pemutar.pauseVideo(); },
-          onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && !lagu.classList.contains('kecil')) tutup(3000); if (e.data === YT.PlayerState.ENDED && mau) { pemutar.seekTo(0); pemutar.playVideo(); } },
-          onAutoplayBlocked: () => { if (document.documentElement.classList.contains('hp')) return; /* di HP kartunya tetap terbuka supaya videonya bisa dipencet */ mau = false; tanda(); },
-          onError: rusak,
-        },
-      });
-    };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = rusak; document.head.append(s);
+    window.onSpotifyIframeApiReady = API => API.createController($('#laguSpotify'), { uri: 'spotify:track:' + LAGU, width: 300, height: 80 }, c => {
+      pemutar = c;
+      c.addListener('ready', () => { if (siap) return; siap = true; if (mau) putar(); });
+      c.addListener('playback_update', kabar);
+    });
+    const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = rusak; document.head.append(s);
   }
   function mulai() {
     if (mau || gagal) return;
-    mau = true; tulisan.textContent = 'Putar lagi lagunya'; tanda();
-    if (siap) { pelanKeras(); pemutar.playVideo(); } else if (!pemutar && !window.onYouTubeIframeAPIReady) muat();
+    mau = true; tanda();
+    if (siap) putar(); else if (!window.onSpotifyIframeApiReady) muat();
   }
-  function henti() { mau = false; ditolak = true; tanda(); clearInterval(naik); if (siap) pemutar.pauseVideo(); }
-  tombol.addEventListener('click', () => { if (gagal) open('https://www.youtube.com/watch?v=' + VIDEO, '_blank', 'noopener'); else if (mau) { buka(); if (jalan()) tutup(3500); } else mulai(); });
-  const jalan = () => mau && siap && pemutar.getPlayerState() === 1; // selama iklan kartunya tetap terbuka
-  tombol.addEventListener('pointerleave', () => { if (jalan()) tutup(900); });
-  $('.lagu-kartu', lagu).addEventListener('pointerenter', () => clearTimeout(lipat));
-  // piringan kecil membuka kartunya lagi saat kursor benar-benar digerakkan ke situ
-  tombol.addEventListener('pointermove', e => { if (mau && (e.movementX || e.movementY)) buka(); });
-  $('.lagu-kartu', lagu).addEventListener('pointerleave', () => { if (jalan()) tutup(700); });
-  $('.lagu-henti', lagu).addEventListener('click', henti);
+  tombol.addEventListener('click', () => {
+    if (gagal) open('https://open.spotify.com/track/' + LAGU, '_blank', 'noopener');
+    else if (mau) { berhenti(); if (siap) pemutar.pause(); } else mulai();
+  });
   // peramban baru mengizinkan suara setelah ada klik atau tombol keyboard, sesudah itu scroll langsung ditemani lagu
   const boleh = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
   const temani = () => { if (!ditolak && !mau && scrollY > 40 && boleh()) mulai(); };
   addEventListener('scroll', temani, { passive: true });
   ['click', 'keyup'].forEach(j => addEventListener(j, e => { if (!lagu.contains(e.target)) temani(); }));
   // berhenti sebentar kalau pindah tab
-  document.addEventListener('visibilitychange', () => { if (siap && mau) document.hidden ? pemutar.pauseVideo() : pemutar.playVideo(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!siap || !mau) return;
+    if (document.hidden) { tersembunyi = true; pemutar.pause(); } else { pemutar.resume(); setTimeout(() => { tersembunyi = false; }, 1500); }
+  });
 }

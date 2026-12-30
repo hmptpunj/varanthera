@@ -500,32 +500,28 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 .poster:only-child{grid-template-columns:min(26vw,360px) 1fr;gap:44px}
 
 /* lagu */
-.lagu{position:fixed;right:var(--pad);top:18px;z-index:41;width:244px;height:52px;pointer-events:none;transition:top .5s cubic-bezier(.2,.9,.25,1)}
+.lagu{position:fixed;right:var(--pad);top:18px;z-index:41;width:312px;height:52px;pointer-events:none;transition:top .5s cubic-bezier(.2,.9,.25,1)}
 .bar.tempel~.lagu{top:11px}
 .bar-links{margin-right:62px}
-.lagu-tombol,.lagu-kartu{position:absolute;right:0;top:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s,visibility 0s}
+.lagu-tombol,.lagu-kartu{position:absolute;right:0;top:0;transition:right .5s cubic-bezier(.2,.9,.25,1),top .5s cubic-bezier(.2,.9,.25,1),transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s,visibility 0s}
 .lagu-tombol{display:flex;align-items:center;gap:11px;height:52px;padding:0 20px 3px 9px;border:3px solid #fff;border-radius:18px 0 18px 18px;background:url(assets/brand/noise-lembut.png),linear-gradient(180deg,#ff8a1f,#f04a00);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #b83200,0 3px 4px rgba(1,30,90,.2),0 14px 20px -8px rgba(1,30,90,.55);color:#fff;font:800 16px/1 'Hanken Grotesk',sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;text-shadow:0 1px 2px rgba(110,25,0,.65)}
 .lagu-tombol:hover{transform:translateY(-3px) rotate(-1.5deg)}
 .lagu-tombol:active{transform:translateY(2px)}
 .lagu button:focus-visible{outline:3px solid var(--lemon);outline-offset:3px}
 .lagu-piring{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,var(--lemon) 2.5px 7px,transparent 7.5px),conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.35) 12%,transparent 18% 58%,rgba(255,255,255,.35) 62%,transparent 68%),repeating-radial-gradient(circle,#0b1d4d 0 2px,#16306e 2.5px 3px);box-shadow:0 2px 4px rgba(1,20,70,.45)}
-.lagu-kartu{width:244px;padding:6px;border-radius:22px 0 22px 22px;background:#fff;box-shadow:0 3px 5px rgba(1,30,90,.2),0 26px 36px -14px rgba(1,30,90,.6);transform:translateY(-40px) scale(.8);transform-origin:100% 0;opacity:0;visibility:hidden;pointer-events:none}
-.lagu-layar{width:232px;height:200px;border-radius:16px 0 0 0;overflow:hidden;background:linear-gradient(180deg,#2a93dc,#013799)}
-.lagu-layar iframe{display:block;width:232px;height:200px;border:0}
-.lagu-baris{display:flex;align-items:center;gap:9px;padding:9px 4px 4px;color:var(--deep)}
-.lagu-baris p{flex:1;margin:0;font-size:13px;line-height:1.25;font-weight:600}
-.lagu-baris b{display:block;font-weight:800}
-.lagu-henti{flex:none;width:38px;height:38px;border:0;border-radius:12px;cursor:pointer;background:linear-gradient(#fff,#fff) 13px 12px/4px 14px no-repeat,linear-gradient(#fff,#fff) 21px 12px/4px 14px no-repeat,linear-gradient(180deg,#2e66cc,#013799);box-shadow:inset 0 -3px 0 #001f63}
-.lagu-henti:hover{filter:brightness(1.15)}
+.lagu-kartu{right:62px;width:312px;height:92px;padding:6px;border-radius:19px;background:#fff;box-shadow:0 3px 5px rgba(1,30,90,.2),0 26px 36px -14px rgba(1,30,90,.6);transform:translateY(-40px) scale(.8);transform-origin:100% 0;opacity:0;visibility:hidden;pointer-events:none}
+.lagu-kartu iframe{display:block;width:300px;height:80px;border:0;border-radius:13px}
 .lagu.main .lagu-kartu{transform:none;opacity:1;visibility:visible;pointer-events:auto}
 :is(.bar.tampil,.bar:has(:focus-visible))~.lagu .lagu-tombol,.lagu.main .lagu-tombol{padding:0 6px 3px;border-radius:18px}
 :is(.bar.tampil,.bar:has(:focus-visible))~.lagu .lagu-tombol span,.lagu.main .lagu-tombol span{display:none}
-.lagu .lagu-kartu{top:62px;border-radius:22px}
-.lagu .lagu-layar{border-radius:16px 16px 0 0}
-@media(prefers-reduced-motion:no-preference){.lagu.main .lagu-piring{animation:putar 3.4s linear infinite}}
+:is(.bar.tampil,.bar:has(:focus-visible))~.lagu .lagu-kartu{top:62px;right:0}
+.bar.tampil:has(.bar-links a:hover)~.lagu .lagu-kartu,.bar:has(.bar-links a:focus-visible)~.lagu .lagu-kartu{top:278px} /* di bawah pratinjau menu */
+/* selama main, piringannya jadi tombol berhenti dan kartu Spotify ada di sebelahnya */
+.lagu.main .lagu-piring{position:relative}
+.lagu.main .lagu-tombol::after{content:'';position:absolute;left:50%;top:calc(50% - 1.5px);width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(#fff,#fff) 5px 4.5px/3px 9px no-repeat,linear-gradient(#fff,#fff) 10px 4.5px/3px 9px no-repeat,#f04a00}
+@media(prefers-reduced-motion:no-preference){.lagu.bunyi .lagu-piring{animation:putar 3.4s linear infinite}}
 @media(prefers-reduced-motion:reduce){.lagu-tombol,.lagu-kartu{transition-duration:.01s}}
 @keyframes putar{to{rotate:360deg}}
-.lagu.main.kecil .lagu-kartu{transform:translateY(-14px) scale(.25);opacity:0;visibility:hidden;pointer-events:none}
 
 /* ---------- HP ---------- */
 /* di HP halaman selebar 1366 seperti laptop, jadi 100vw di sini = lebar layar HP. --u mengecil di HP pendek supaya semua muat */
