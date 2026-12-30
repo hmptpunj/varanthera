@@ -500,8 +500,9 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 .poster:only-child{grid-template-columns:min(26vw,360px) 1fr;gap:44px}
 
 /* lagu */
-.lagu{position:fixed;right:22px;top:20px;z-index:30;width:244px;height:52px;pointer-events:none;transition:translate .5s cubic-bezier(.3,1.3,.5,1)}
-.bar.tampil~.lagu{translate:0 62px}
+.lagu{position:fixed;right:var(--pad);top:18px;z-index:41;width:244px;height:52px;pointer-events:none;transition:top .5s cubic-bezier(.2,.9,.25,1)}
+.bar.tempel~.lagu{top:11px}
+.bar-links{margin-right:62px}
 .lagu-tombol,.lagu-kartu{position:absolute;right:0;top:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s,visibility 0s}
 .lagu-tombol{display:flex;align-items:center;gap:11px;height:52px;padding:0 20px 3px 9px;border:3px solid #fff;border-radius:18px 0 18px 18px;background:url(assets/brand/noise-lembut.png),linear-gradient(180deg,#ff8a1f,#f04a00);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #b83200,0 3px 4px rgba(1,30,90,.2),0 14px 20px -8px rgba(1,30,90,.55);color:#fff;font:800 16px/1 'Hanken Grotesk',sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;text-shadow:0 1px 2px rgba(110,25,0,.65)}
 .lagu-tombol:hover{transform:translateY(-3px) rotate(-1.5deg)}
@@ -517,10 +518,83 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 .lagu-henti{flex:none;width:38px;height:38px;border:0;border-radius:12px;cursor:pointer;background:linear-gradient(#fff,#fff) 13px 12px/4px 14px no-repeat,linear-gradient(#fff,#fff) 21px 12px/4px 14px no-repeat,linear-gradient(180deg,#2e66cc,#013799);box-shadow:inset 0 -3px 0 #001f63}
 .lagu-henti:hover{filter:brightness(1.15)}
 .lagu.main .lagu-kartu{transform:none;opacity:1;visibility:visible;pointer-events:auto}
-.lagu.main .lagu-tombol{transform:translateY(-30px) scale(.8);opacity:0;visibility:hidden;pointer-events:none}
+:is(.bar.tampil,.bar:has(:focus-visible))~.lagu .lagu-tombol,.lagu.main .lagu-tombol{padding:0 6px 3px;border-radius:18px}
+:is(.bar.tampil,.bar:has(:focus-visible))~.lagu .lagu-tombol span,.lagu.main .lagu-tombol span{display:none}
+.lagu .lagu-kartu{top:62px;border-radius:22px}
+.lagu .lagu-layar{border-radius:16px 16px 0 0}
 @media(prefers-reduced-motion:no-preference){.lagu.main .lagu-piring{animation:putar 3.4s linear infinite}}
 @media(prefers-reduced-motion:reduce){.lagu-tombol,.lagu-kartu{transition-duration:.01s}}
 @keyframes putar{to{rotate:360deg}}
 .lagu.main.kecil .lagu-kartu{transform:translateY(-14px) scale(.25);opacity:0;visibility:hidden;pointer-events:none}
-.lagu.main.kecil .lagu-tombol{transform:none;opacity:1;visibility:visible;pointer-events:auto;padding:0 6px 3px;border-radius:18px}
-.lagu.main.kecil .lagu-tombol span{display:none}
+
+/* ---------- HP ---------- */
+/* halaman selalu selebar 1280, jadi 100vw di sini = lebar layar HP. --u mengecil di HP pendek supaya semua muat */
+.putar{display:none}
+@media(orientation:portrait){.hp:not(.tegak) .putar{display:grid}}
+.putar{--u:min(1vw,.53dvh);position:fixed;inset:0;z-index:200;align-content:center;justify-items:center;padding:calc(6*var(--u)) calc(8*var(--u));background:var(--langit);color:#fff;text-align:center;overflow:hidden;touch-action:none}
+.putar>*{position:relative}.putar>.rays,.putar>.kotak,.putar>.hias{position:absolute}
+.putar-hp{width:calc(58*var(--u));height:calc(58*var(--u));display:grid;place-items:center}
+.putar-hp>div{display:grid;place-items:center;width:calc(31*var(--u));height:calc(56*var(--u));border:calc(1.7*var(--u)) solid #fff;border-radius:calc(6*var(--u));background:linear-gradient(180deg,#ffe27a,#ffa726 55%,#ff5a00);box-shadow:0 0 0 calc(.7*var(--u)) var(--deep),0 calc(5*var(--u)) calc(8*var(--u)) calc(-2*var(--u)) rgba(0,16,62,.6);rotate:-90deg}
+.putar-hp img{width:auto;height:calc(23*var(--u));rotate:90deg;filter:drop-shadow(0 calc(1*var(--u)) calc(1.4*var(--u)) rgba(110,25,0,.4))}
+.putar h2{display:flex;flex-direction:column;align-items:center;margin-top:calc(4*var(--u));font-weight:400}
+.putar h2 .stk{font-size:calc(17*var(--u))}.putar h2 .stk+.stk{margin-top:-.06em}
+.putar p{font-size:calc(5*var(--u));line-height:1.4;font-weight:700;max-width:calc(76*var(--u));margin-top:calc(3.5*var(--u));text-wrap:balance}
+.putar-tombol{margin-top:calc(6*var(--u));padding:0 calc(9*var(--u));height:calc(15*var(--u));border:calc(1*var(--u)) solid #fff;border-radius:calc(5*var(--u)) calc(5*var(--u)) calc(5*var(--u)) 0;background:linear-gradient(180deg,#ffe066,#ffb800);box-shadow:inset 0 calc(-1.2*var(--u)) 0 #f08a00,0 calc(4*var(--u)) calc(6*var(--u)) calc(-2*var(--u)) rgba(0,16,62,.6);color:var(--deep);font-weight:900;font-size:calc(5.4*var(--u))}
+.putar-tombol:active{translate:0 calc(.8*var(--u))}
+.putar .putar-bantu{font-size:calc(4*var(--u));font-weight:600;margin-top:calc(6*var(--u))}
+.putar.manual .putar-bantu{background:var(--deep);border:calc(.8*var(--u)) solid var(--lemon);border-radius:calc(4*var(--u));padding:calc(3*var(--u)) calc(4*var(--u));font-weight:800}
+.putar-lewat{margin-top:calc(3*var(--u));padding:calc(3.4*var(--u)) calc(5*var(--u));font-size:calc(4*var(--u));font-weight:800;text-decoration:underline;text-underline-offset:calc(1*var(--u))}
+@media(prefers-reduced-motion:no-preference){
+.putar-hp>div{animation:miring 3.6s cubic-bezier(.6,-.1,.3,1.25) infinite}.putar-hp img{animation:lurus 3.6s cubic-bezier(.6,-.1,.3,1.25) infinite}}
+@keyframes miring{0%,14%{rotate:0deg}46%,84%{rotate:-90deg}100%{rotate:0deg}}
+@keyframes lurus{0%,14%{rotate:0deg}46%,84%{rotate:90deg}100%{rotate:0deg}}
+
+/* bilah alamat HP muncul dan hilang, jadi panggung yang menempel mengikuti tinggi yang terlihat */
+.hp .hero-stage,.hp .panggung,.hp .filo-stage{height:100dvh}
+/* tulisan kecil dibesarkan karena halaman mengecil di layar HP */
+.hp .orang-teks b{font-size:23px}.hp .orang-teks span{font-size:18px}.hp .orang-teks small{font-size:17px}
+.hp .ketua .orang-teks b{font-size:40px}.hp .ketua .orang-teks span{font-size:22px}.hp .ketua .orang-teks small{font-size:19px}
+.hp .teks p,.hp .intel-teks p,.hp .dok p,.hp .poster p{font-size:21px;line-height:1.45}
+.hp .simpul b{font-size:20px}.hp .simpul small{font-size:18px}
+.hp .peta-head p,.hp .keg-head p,.hp .misi li{font-size:23px}
+.hp .filo-items b{font-size:25px}.hp .filo-items span{font-size:20px}
+.hp .kaki-isi p,.hp .btn{font-size:22px}
+.hp .pasang h4{font-size:22px}
+/* menu lebih besar supaya gampang dipencet jari */
+.hp .bar-logo{display:none}
+.hp .bar-tabs{position:relative;left:0;translate:none}
+.hp .bar-tabs,.hp .bar-links{height:66px}
+.hp .bar nav a{height:50px;font-size:20px;padding:0 15px}.hp .bar-tanda{height:50px}
+.hp .bar-links{margin-right:78px}
+.hp .lagu{width:360px;height:66px}
+.hp .lagu-tombol{height:66px;font-size:20px;padding:0 24px 3px 11px}
+.hp .lagu-tombol .lagu-piring{width:44px;height:44px}
+.hp .bar.tempel~.lagu .lagu-tombol,.hp .bar.tampil~.lagu .lagu-tombol,.hp .lagu.main .lagu-tombol{padding:0 8px 3px;border-radius:18px}
+.hp .bar.tempel~.lagu .lagu-tombol span{display:none}
+.hp .lagu .lagu-kartu{top:76px;width:360px}
+.hp .lagu-layar,.hp .lagu-layar iframe{width:348px;height:210px}
+.hp .lagu-baris p{font-size:17px}
+.hp .lagu-henti{width:56px;height:56px;background-position:21px 20px,30px 20px,0 0;background-size:5px 16px,5px 16px,auto}
+/* bagian yang tingginya mepet di layar pendek */
+.hp .gantung{--tinggi:404px}.hp .tanda .orang{width:88%}.hp .tanda .orang::before{inset-block-end:150px}
+.hp .t-medinfo .trek{padding-top:0}
+.hp .pos{--t:min(78svh,600px)}.hp .pos .orang-teks b{font-size:25px}
+.hp .pos header{font-size:17px}.hp .pos header span{font-size:15px}
+.hp .suka{bottom:102px}
+.hp .map{--sisa:calc(var(--vh) - 14px - var(--i)*var(--tab));top:calc(14px + var(--i)*var(--tab))}
+.hp .map-satu{padding-block:8px 20px}
+.hp .map-satu .teks p{font-size:19px;line-height:1.4;margin-top:8px}.hp .map-satu .teks h3{margin-top:6px}
+.hp .map-satu .orang{--h:min(44vh,20vw)}
+.hp .map .jajar .orang{--h:min(calc(var(--sisa) - 222px),24vw,440px)}
+.hp .mik-pin h3{padding-top:5dvh}
+.hp .mik-pin h3 .stk{font-size:min(8.4vw,15.5dvh)}
+.hp .mik-pin .orang{--h:min(46dvh,24vw)}
+.hp .raga .jajar{bottom:62px}.hp .raga .orang{--h:min(43dvh,24vw)}
+.hp .filo-stage{padding-block:24px}
+.hp .kartu{width:96vw;height:94dvh}
+.hp .kartu-x,.hp .kartu-nav button{font-size:20px;padding:12px 22px}
+.hp .kartu-nav{top:18px;bottom:auto;left:55%}
+.hp .kartu-jab{font-size:20px}
+.hp .filo-text h2{font-size:42px}
+/* tetap dibuka tegak: map Kemas tidak ikut setinggi layar */
+@media(orientation:portrait){.hp .map{max-height:620px}}

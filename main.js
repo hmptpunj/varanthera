@@ -2,6 +2,8 @@
 const { teams, people, kegiatan } = window.KABINET, ORN = window.ORN;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const akar = document.documentElement, HP = akar.classList.contains('hp'), tegakMQ = matchMedia('(orientation: portrait)');
+const nunggu = () => HP && tegakMQ.matches && !akar.classList.contains('tegak');
 const halus = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -150,7 +152,8 @@ let heroTL;
 function pembuka() {
   if (RM) return;
   heroTL && (heroTL.scrollTrigger.kill(), heroTL.progress(0).kill());
-  const vw = innerWidth, vh = $('.hero-stage').clientHeight, N = kepala.length;
+  const ukurL = el('<i style="position:absolute;height:100lvh"></i>'); if (HP) document.body.append(ukurL);
+  const vw = innerWidth, vh = Math.max($('.hero-stage').clientHeight, ukurL.offsetHeight), N = kepala.length; ukurL.remove();
   let best = null;
   for (let r = 3; r <= 8; r++) { const c = Math.ceil(N / r), jarak = vw / (c - .7), w = jarak * 1.62, h = w / .56, tot = h * (1 + .58 * (r - 1)); const d = Math.abs(tot - vh * .98); if (!best || d < best.d) best = { d, r, c, jarak, h }; }
   const { r, c, jarak, h } = best, atas = Math.max(vh * .1, vh * 1.04 - h * (1 + .58 * (r - 1)));
@@ -356,17 +359,23 @@ const tampil = () => { clearTimeout(simpan); bar.classList.add('tampil'); };
 const sembunyi = jeda => { clearTimeout(simpan); simpan = setTimeout(() => { bar.classList.remove('tampil'); lepas(); }, jeda); };
 // setelah halaman selesai digulir, menu dipanggil dengan kursor di tepi atas layar
 addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
   const d = e.clientY < 90;
   if (!d) kunci = 0;
   if (siap && d && performance.now() > kunci) tampil(); else if (dekat && !d) sembunyi(700);
   dekat = d;
 }, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { dekat = false; if (bar.classList.contains('tampil')) sembunyi(700); });
-bar.addEventListener('click', e => { if (e.target.closest('a')) { kunci = performance.now() + 1500; sembunyi(260); } });
+document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; dekat = false; if (bar.classList.contains('tampil')) sembunyi(700); });
+bar.addEventListener('click', e => { if (e.target.closest('a')) { kunci = performance.now() + (HP ? 2800 : 1500); sembunyi(260); } });
+// di HP tidak ada kursor: menu dipanggil dengan mengetuk tepi atas atau menggulir balik ke atas
+let lalu = 0, naikan = 0;
+if (HP) document.addEventListener('click', e => { if (siap && e.clientY < 110 && !e.target.closest('a,button,dialog,.lagu')) { tampil(); sembunyi(3200); } });
+const balik = () => { const d = scrollY - lalu; lalu = scrollY; naikan = d < 0 ? naikan - d : 0; if (siap && !diBawah && naikan > 140 && performance.now() > kunci) { tampil(); sembunyi(2600); } };
 const ukur = () => {
+  if (nunggu()) return;
   const b = scrollY > 50 && kakiIsi.getBoundingClientRect().bottom <= innerHeight + 40;
   if (b && !diBawah) { siap = true; tampil(); if (!dekat) sembunyi(3200); }
-  diBawah = b;
+  diBawah = b; if (HP) balik();
   bar.classList.toggle('tempel', scrollY > 50); jalan.style.transform = `translateX(${(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) - 1) * 100}%)`; };
 addEventListener('scroll', ukur, { passive: true }); addEventListener('resize', () => { ukur(); setTimeout(() => geser(aktif), 300); }); ukur();
 
@@ -420,12 +429,61 @@ function susun() {
   ScrollTrigger.sort((a, b) => (a.trigger.getBoundingClientRect().top - b.trigger.getBoundingClientRect().top));
   ScrollTrigger.refresh();
 }
-let jeda; addEventListener('resize', () => { clearTimeout(jeda); jeda = setTimeout(susun, 220); });
-document.fonts.load('40px "Luckiest Guy"').finally(() => {
-  susun();
+let tinggi = 0, jeda, sudahMulai = false, beku = false, simpanY = 0;
+const layarPenuh = () => { const n = el('<i style="position:absolute;height:100vh"></i>'); document.body.append(n); const t = n.offsetHeight; n.remove(); return t; }; // tidak ikut berubah saat bilah alamat sembunyi
+const susunLagi = () => { tinggi = layarPenuh(); susun(); };
+function mulai() {
+  sudahMulai = true; susunLagi();
   const g = sambutan(); if (g) { const akhir = () => { if (scrollY > 60) { g.progress(1); removeEventListener('scroll', akhir); } }; addEventListener('scroll', akhir, { passive: true }); }
   if (location.hash.length > 1 && $(location.hash)) setTimeout(() => pergi(location.hash), 300);
+}
+addEventListener('resize', () => {
+  // di HP bilah alamat yang muncul dan hilang juga dihitung resize, jadi yang itu diabaikan
+  if (HP && (!sudahMulai || nunggu() || Math.abs(layarPenuh() - tinggi) < 3)) return;
+  clearTimeout(jeda); jeda = setTimeout(susunLagi, 220);
 });
+
+/* ---------- HP tegak: ajakan memutar layar ---------- */
+if (HP) {
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
+  const bisa = !!(akar.requestFullscreen && screen.orientation && screen.orientation.lock);
+  const putar = el(`<div class="putar" role="dialog" aria-modal="true" aria-label="Putar HP kamu">
+    <div class="rays"></div><div class="kotak"></div>
+    <div class="hias">${orn('pusar', -9, 3, 34, PUTIH) + orn('coret', 58, -3, 62, OREN, 12) + orn('coret', -44, 78, 62, OREN, -8) + orn('gelombang', 86, 86, 24, PUTIH, 14) + orn('bintang', 12, 30, 7, PUTIH, 0, 'kelip') + orn('bintang', 80, 34, 6, KUNING, 0, 'kelip')}</div>
+    <div class="putar-hp" aria-hidden="true"><div><img src="assets/ornamen/logo.svg" alt=""></div></div>
+    <h2>${stk('Putar')}${stk('HP kamu')}</h2>
+    <p>Web ini dibuat melebar, jadi lebih enak dilihat miring.</p>
+    ${bisa ? '<button class="putar-tombol" type="button">Putar layarnya</button>' : ''}
+    <p class="putar-bantu">Nggak mau muter? ${iphone ? 'Matiin kunci rotasi di Pusat Kontrol' : 'Nyalain putar otomatis di panel atas HP'}, atau buka link ini di ${iphone ? 'Safari' : 'Chrome'}.</p>
+    <button class="putar-lewat" type="button">Tetap buka tegak</button>
+  </div>`);
+  $$('[data-stk]', putar).forEach(n => stiker(n));
+  document.body.append(putar);
+
+  const atur = () => {
+    const on = nunggu();
+    [...document.body.children].forEach(n => { if (n !== putar) n.inert = on; });
+    if (on) { beku = true; if (kartu.open) kartu.close(); setTimeout(() => { if (nunggu() && lenis) lenis.stop(); }, 60); return; }
+    // tunggu sampai ukuran layar yang baru benar-benar terpasang
+    setTimeout(() => {
+      if (nunggu()) return;
+      lenis && lenis.start();
+      if (!sudahMulai) mulai();
+      else if (beku) { susunLagi(); lenis ? lenis.scrollTo(simpanY, { immediate: true, force: true }) : scrollTo(0, simpanY); }
+      beku = false;
+    }, 260);
+  };
+  addEventListener('scroll', () => { if (!beku && !nunggu()) simpanY = scrollY; }, { passive: true });
+  tegakMQ.addEventListener('change', atur);
+  $('.putar-lewat', putar).onclick = () => { akar.classList.add('tegak'); atur(); };
+  if (bisa) $('.putar-tombol', putar).onclick = async () => {
+    setTimeout(() => putar.classList.toggle('manual', nunggu()), 1800); // tidak ada reaksi dari HP-nya, sorot cara manual
+    try { if (!document.fullscreenElement) await akar.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); }
+    catch { putar.classList.add('manual'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  };
+  if (nunggu()) atur();
+}
+document.fonts.load('40px "Luckiest Guy"').finally(() => { if (!nunggu() && !sudahMulai) mulai(); });
 window.__k = { get lenis() { return lenis; } };
 })();
 
@@ -435,7 +493,7 @@ window.__k = { get lenis() { return lenis; } };
   const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
   const VIDEO = 'C2AFd1PLsF8', KERAS = 55;
   const lagu = el(`<aside class="lagu" aria-label="Lagu pengiring">
-    <button class="lagu-tombol" type="button"><i class="lagu-piring" aria-hidden="true"></i><span>Nyalain lagunya</span></button>
+    <button class="lagu-tombol" type="button" title="Lagu pengiring"><i class="lagu-piring" aria-hidden="true"></i><span>Nyalain lagunya</span></button>
     <div class="lagu-kartu"><div class="lagu-layar"><div id="laguVideo"></div></div>
       <div class="lagu-baris"><i class="lagu-piring" aria-hidden="true"></i><p><b>Berdansalah, Karir Ini Tak Ada Artinya</b>Hindia</p><button class="lagu-henti" type="button" aria-label="Matikan lagu"></button></div></div>
   </aside>`);
@@ -444,7 +502,7 @@ window.__k = { get lenis() { return lenis; } };
   let pemutar = null, siap = false, mau = false, ditolak = false, gagal = false, naik;
   let lipat;
   const tutup = jeda => { clearTimeout(lipat); lipat = setTimeout(() => { if (mau) { lagu.classList.add('kecil'); tombol.setAttribute('aria-label', 'Lagu sedang diputar, buka pemutar'); } }, jeda); };
-  const buka = () => { clearTimeout(lipat); lagu.classList.remove('kecil'); tombol.removeAttribute('aria-label'); };
+  const buka = () => { clearTimeout(lipat); lagu.classList.remove('kecil'); tombol.setAttribute('aria-label', tulisan.textContent); };
   const tanda = () => { lagu.classList.toggle('main', mau); if (!mau) buka(); };
   const pelanKeras = () => { // volume naik perlahan supaya tidak mengagetkan
     clearInterval(naik); let v = 0; pemutar.setVolume(0);
@@ -459,7 +517,7 @@ window.__k = { get lenis() { return lenis; } };
         events: {
           onReady: () => { siap = true; pemutar.getIframe().title = 'Video lirik Berdansalah, Karir Ini Tak Ada Artinya oleh Hindia'; if (mau) { pelanKeras(); pemutar.playVideo(); } else pemutar.pauseVideo(); },
           onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && !lagu.classList.contains('kecil')) tutup(3000); if (e.data === YT.PlayerState.ENDED && mau) { pemutar.seekTo(0); pemutar.playVideo(); } },
-          onAutoplayBlocked: () => { mau = false; tanda(); },
+          onAutoplayBlocked: () => { if (document.documentElement.classList.contains('hp')) return; /* di HP kartunya tetap terbuka supaya videonya bisa dipencet */ mau = false; tanda(); },
           onError: rusak,
         },
       });
@@ -472,10 +530,13 @@ window.__k = { get lenis() { return lenis; } };
     if (siap) { pelanKeras(); pemutar.playVideo(); } else if (!pemutar && !window.onYouTubeIframeAPIReady) muat();
   }
   function henti() { mau = false; ditolak = true; tanda(); clearInterval(naik); if (siap) pemutar.pauseVideo(); }
-  tombol.addEventListener('click', () => { if (gagal) open('https://www.youtube.com/watch?v=' + VIDEO, '_blank', 'noopener'); else if (mau) { buka(); tutup(3500); } else mulai(); });
+  tombol.addEventListener('click', () => { if (gagal) open('https://www.youtube.com/watch?v=' + VIDEO, '_blank', 'noopener'); else if (mau) { buka(); if (jalan()) tutup(3500); } else mulai(); });
+  const jalan = () => mau && siap && pemutar.getPlayerState() === 1; // selama iklan kartunya tetap terbuka
+  tombol.addEventListener('pointerleave', () => { if (jalan()) tutup(900); });
+  $('.lagu-kartu', lagu).addEventListener('pointerenter', () => clearTimeout(lipat));
   // piringan kecil membuka kartunya lagi saat kursor benar-benar digerakkan ke situ
   tombol.addEventListener('pointermove', e => { if (mau && (e.movementX || e.movementY)) buka(); });
-  $('.lagu-kartu', lagu).addEventListener('pointerleave', () => { if (mau && siap) tutup(700); });
+  $('.lagu-kartu', lagu).addEventListener('pointerleave', () => { if (jalan()) tutup(700); });
   $('.lagu-henti', lagu).addEventListener('click', henti);
   // peramban baru mengizinkan suara setelah ada klik atau tombol keyboard, sesudah itu scroll langsung ditemani lagu
   const boleh = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
