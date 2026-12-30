@@ -528,7 +528,7 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 .lagu.main.kecil .lagu-kartu{transform:translateY(-14px) scale(.25);opacity:0;visibility:hidden;pointer-events:none}
 
 /* ---------- HP ---------- */
-/* halaman selalu selebar 1280, jadi 100vw di sini = lebar layar HP. --u mengecil di HP pendek supaya semua muat */
+/* di HP halaman selebar 1366 seperti laptop, jadi 100vw di sini = lebar layar HP. --u mengecil di HP pendek supaya semua muat */
 .putar{display:none}
 @media(orientation:portrait){.hp:not(.tegak) .putar{display:grid}}
 .putar{--u:min(1vw,.53dvh);position:fixed;inset:0;z-index:200;align-content:center;justify-items:center;padding:calc(6*var(--u)) calc(8*var(--u));background:var(--langit);color:#fff;text-align:center;overflow:hidden;touch-action:none}
@@ -549,52 +549,15 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 @keyframes miring{0%,14%{rotate:0deg}46%,84%{rotate:-90deg}100%{rotate:0deg}}
 @keyframes lurus{0%,14%{rotate:0deg}46%,84%{rotate:90deg}100%{rotate:0deg}}
 
+/* tampilan HP sama dengan laptop. Yang di bawah ini hanya menjaga isi tidak kepotong di layar yang pendek */
 /* bilah alamat HP muncul dan hilang, jadi panggung yang menempel mengikuti tinggi yang terlihat */
 .hp .hero-stage,.hp .panggung,.hp .filo-stage{height:100dvh}
-/* tulisan kecil dibesarkan karena halaman mengecil di layar HP */
-.hp .orang-teks b{font-size:23px}.hp .orang-teks span{font-size:18px}.hp .orang-teks small{font-size:17px}
-.hp .ketua .orang-teks b{font-size:40px}.hp .ketua .orang-teks span{font-size:22px}.hp .ketua .orang-teks small{font-size:19px}
-.hp .teks p,.hp .intel-teks p,.hp .dok p,.hp .poster p{font-size:21px;line-height:1.45}
-.hp .simpul b{font-size:20px}.hp .simpul small{font-size:18px}
-.hp .peta-head p,.hp .keg-head p,.hp .misi li{font-size:23px}
-.hp .filo-items b{font-size:25px}.hp .filo-items span{font-size:20px}
-.hp .kaki-isi p,.hp .btn{font-size:22px}
-.hp .pasang h4{font-size:22px}
-/* menu lebih besar supaya gampang dipencet jari */
-.hp .bar-logo{display:none}
-.hp .bar-tabs{position:relative;left:0;translate:none}
-.hp .bar-tabs,.hp .bar-links{height:66px}
-.hp .bar nav a{height:50px;font-size:20px;padding:0 15px}.hp .bar-tanda{height:50px}
-.hp .bar-links{margin-right:78px}
-.hp .lagu{width:360px;height:66px}
-.hp .lagu-tombol{height:66px;font-size:20px;padding:0 24px 3px 11px}
-.hp .lagu-tombol .lagu-piring{width:44px;height:44px}
-.hp .bar.tempel~.lagu .lagu-tombol,.hp .bar.tampil~.lagu .lagu-tombol,.hp .lagu.main .lagu-tombol{padding:0 8px 3px;border-radius:18px}
-.hp .bar.tempel~.lagu .lagu-tombol span{display:none}
-.hp .lagu .lagu-kartu{top:76px;width:360px}
-.hp .lagu-layar,.hp .lagu-layar iframe{width:348px;height:210px}
-.hp .lagu-baris p{font-size:17px}
-.hp .lagu-henti{width:56px;height:56px;background-position:21px 20px,30px 20px,0 0;background-size:5px 16px,5px 16px,auto}
-/* bagian yang tingginya mepet di layar pendek */
-.hp .gantung{--tinggi:404px}.hp .tanda .orang{width:88%}.hp .tanda .orang::before{inset-block-end:150px}
-.hp .t-medinfo .trek{padding-top:0}
-.hp .pos{--t:min(78svh,600px)}.hp .pos .orang-teks b{font-size:25px}
-.hp .pos header{font-size:17px}.hp .pos header span{font-size:15px}
-.hp .suka{bottom:102px}
 .hp .map{--sisa:calc(var(--vh) - 14px - var(--i)*var(--tab));top:calc(14px + var(--i)*var(--tab))}
-.hp .map-satu{padding-block:8px 20px}
-.hp .map-satu .teks p{font-size:19px;line-height:1.4;margin-top:8px}.hp .map-satu .teks h3{margin-top:6px}
-.hp .map-satu .orang{--h:min(44vh,20vw)}
-.hp .map .jajar .orang{--h:min(calc(var(--sisa) - 222px),24vw,440px)}
+.hp .suka{bottom:100px}
 .hp .mik-pin h3{padding-top:5dvh}
 .hp .mik-pin h3 .stk{font-size:min(8.4vw,15.5dvh)}
-.hp .mik-pin .orang{--h:min(46dvh,24vw)}
-.hp .raga .jajar{bottom:62px}.hp .raga .orang{--h:min(43dvh,24vw)}
-.hp .filo-stage{padding-block:24px}
-.hp .kartu{width:96vw;height:94dvh}
-.hp .kartu-x,.hp .kartu-nav button{font-size:20px;padding:12px 22px}
-.hp .kartu-nav{top:18px;bottom:auto;left:55%}
-.hp .kartu-jab{font-size:20px}
-.hp .filo-text h2{font-size:42px}
+.hp .mik-pin .orang{--h:min(45dvh,24vw)}
+.hp .raga .jajar{bottom:66px}
+.hp .kartu-nav{left:63%}
 /* tetap dibuka tegak: map Kemas tidak ikut setinggi layar */
 @media(orientation:portrait){.hp .map{max-height:620px}}
