@@ -498,3 +498,29 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 .dok-layar img{min-width:112%;object-fit:cover}
 .poster-dua:has(.poster:only-child){grid-template-columns:1fr;max-width:900px}
 .poster:only-child{grid-template-columns:min(26vw,360px) 1fr;gap:44px}
+
+/* lagu */
+.lagu{position:fixed;right:22px;top:20px;z-index:30;width:244px;height:52px;pointer-events:none;transition:translate .5s cubic-bezier(.3,1.3,.5,1)}
+.bar.tampil~.lagu{translate:0 62px}
+.lagu-tombol,.lagu-kartu{position:absolute;right:0;top:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s,visibility 0s}
+.lagu-tombol{display:flex;align-items:center;gap:11px;height:52px;padding:0 20px 3px 9px;border:3px solid #fff;border-radius:18px 0 18px 18px;background:url(assets/brand/noise-lembut.png),linear-gradient(180deg,#ff8a1f,#f04a00);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #b83200,0 3px 4px rgba(1,30,90,.2),0 14px 20px -8px rgba(1,30,90,.55);color:#fff;font:800 16px/1 'Hanken Grotesk',sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;text-shadow:0 1px 2px rgba(110,25,0,.65)}
+.lagu-tombol:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.lagu-tombol:active{transform:translateY(2px)}
+.lagu button:focus-visible{outline:3px solid var(--lemon);outline-offset:3px}
+.lagu-piring{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,var(--lemon) 2.5px 7px,transparent 7.5px),conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.35) 12%,transparent 18% 58%,rgba(255,255,255,.35) 62%,transparent 68%),repeating-radial-gradient(circle,#0b1d4d 0 2px,#16306e 2.5px 3px);box-shadow:0 2px 4px rgba(1,20,70,.45)}
+.lagu-kartu{width:244px;padding:6px;border-radius:22px 0 22px 22px;background:#fff;box-shadow:0 3px 5px rgba(1,30,90,.2),0 26px 36px -14px rgba(1,30,90,.6);transform:translateY(-40px) scale(.8);transform-origin:100% 0;opacity:0;visibility:hidden;pointer-events:none}
+.lagu-layar{width:232px;height:200px;border-radius:16px 0 0 0;overflow:hidden;background:linear-gradient(180deg,#2a93dc,#013799)}
+.lagu-layar iframe{display:block;width:232px;height:200px;border:0}
+.lagu-baris{display:flex;align-items:center;gap:9px;padding:9px 4px 4px;color:var(--deep)}
+.lagu-baris p{flex:1;margin:0;font-size:13px;line-height:1.25;font-weight:600}
+.lagu-baris b{display:block;font-weight:800}
+.lagu-henti{flex:none;width:38px;height:38px;border:0;border-radius:12px;cursor:pointer;background:linear-gradient(#fff,#fff) 13px 12px/4px 14px no-repeat,linear-gradient(#fff,#fff) 21px 12px/4px 14px no-repeat,linear-gradient(180deg,#2e66cc,#013799);box-shadow:inset 0 -3px 0 #001f63}
+.lagu-henti:hover{filter:brightness(1.15)}
+.lagu.main .lagu-kartu{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+.lagu.main .lagu-tombol{transform:translateY(-30px) scale(.8);opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.lagu.main .lagu-piring{animation:putar 3.4s linear infinite}}
+@media(prefers-reduced-motion:reduce){.lagu-tombol,.lagu-kartu{transition-duration:.01s}}
+@keyframes putar{to{rotate:360deg}}
+.lagu.main.kecil .lagu-kartu{transform:translateY(-14px) scale(.25);opacity:0;visibility:hidden;pointer-events:none}
+.lagu.main.kecil .lagu-tombol{transform:none;opacity:1;visibility:visible;pointer-events:auto;padding:0 6px 3px;border-radius:18px}
+.lagu.main.kecil .lagu-tombol span{display:none}

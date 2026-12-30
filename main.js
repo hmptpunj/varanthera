@@ -428,3 +428,60 @@ document.fonts.load('40px "Luckiest Guy"').finally(() => {
 });
 window.__k = { get lenis() { return lenis; } };
 })();
+
+/* ---------- lagu pengiring: pemutar resmi YouTube dari channel Hindia ---------- */
+{
+  const $ = (q, n = document) => n.querySelector(q);
+  const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+  const VIDEO = 'C2AFd1PLsF8', KERAS = 55;
+  const lagu = el(`<aside class="lagu" aria-label="Lagu pengiring">
+    <button class="lagu-tombol" type="button"><i class="lagu-piring" aria-hidden="true"></i><span>Nyalain lagunya</span></button>
+    <div class="lagu-kartu"><div class="lagu-layar"><div id="laguVideo"></div></div>
+      <div class="lagu-baris"><i class="lagu-piring" aria-hidden="true"></i><p><b>Berdansalah, Karir Ini Tak Ada Artinya</b>Hindia</p><button class="lagu-henti" type="button" aria-label="Matikan lagu"></button></div></div>
+  </aside>`);
+  document.body.append(lagu);
+  const tombol = $('.lagu-tombol', lagu), tulisan = $('span', tombol);
+  let pemutar = null, siap = false, mau = false, ditolak = false, gagal = false, naik;
+  let lipat;
+  const tutup = jeda => { clearTimeout(lipat); lipat = setTimeout(() => { if (mau) { lagu.classList.add('kecil'); tombol.setAttribute('aria-label', 'Lagu sedang diputar, buka pemutar'); } }, jeda); };
+  const buka = () => { clearTimeout(lipat); lagu.classList.remove('kecil'); tombol.removeAttribute('aria-label'); };
+  const tanda = () => { lagu.classList.toggle('main', mau); if (!mau) buka(); };
+  const pelanKeras = () => { // volume naik perlahan supaya tidak mengagetkan
+    clearInterval(naik); let v = 0; pemutar.setVolume(0);
+    naik = setInterval(() => { v += 3; pemutar.setVolume(Math.min(v, KERAS)); if (v >= KERAS) clearInterval(naik); }, 90);
+  };
+  const rusak = () => { gagal = true; mau = false; tanda(); tulisan.textContent = 'Buka lagunya di YouTube'; };
+  function muat() {
+    window.onYouTubeIframeAPIReady = () => {
+      pemutar = new YT.Player('laguVideo', {
+        width: 232, height: 200, videoId: VIDEO, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, disablekb: 1, origin: location.origin },
+        events: {
+          onReady: () => { siap = true; pemutar.getIframe().title = 'Video lirik Berdansalah, Karir Ini Tak Ada Artinya oleh Hindia'; if (mau) { pelanKeras(); pemutar.playVideo(); } else pemutar.pauseVideo(); },
+          onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && !lagu.classList.contains('kecil')) tutup(3000); if (e.data === YT.PlayerState.ENDED && mau) { pemutar.seekTo(0); pemutar.playVideo(); } },
+          onAutoplayBlocked: () => { mau = false; tanda(); },
+          onError: rusak,
+        },
+      });
+    };
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = rusak; document.head.append(s);
+  }
+  function mulai() {
+    if (mau || gagal) return;
+    mau = true; tulisan.textContent = 'Putar lagi lagunya'; tanda();
+    if (siap) { pelanKeras(); pemutar.playVideo(); } else if (!pemutar && !window.onYouTubeIframeAPIReady) muat();
+  }
+  function henti() { mau = false; ditolak = true; tanda(); clearInterval(naik); if (siap) pemutar.pauseVideo(); }
+  tombol.addEventListener('click', () => { if (gagal) open('https://www.youtube.com/watch?v=' + VIDEO, '_blank', 'noopener'); else if (mau) { buka(); tutup(3500); } else mulai(); });
+  // piringan kecil membuka kartunya lagi saat kursor benar-benar digerakkan ke situ
+  tombol.addEventListener('pointermove', e => { if (mau && (e.movementX || e.movementY)) buka(); });
+  $('.lagu-kartu', lagu).addEventListener('pointerleave', () => { if (mau && siap) tutup(700); });
+  $('.lagu-henti', lagu).addEventListener('click', henti);
+  // peramban baru mengizinkan suara setelah ada klik atau tombol keyboard, sesudah itu scroll langsung ditemani lagu
+  const boleh = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  const temani = () => { if (!ditolak && !mau && scrollY > 40 && boleh()) mulai(); };
+  addEventListener('scroll', temani, { passive: true });
+  ['click', 'keyup'].forEach(j => addEventListener(j, e => { if (!lagu.contains(e.target)) temani(); }));
+  // berhenti sebentar kalau pindah tab
+  document.addEventListener('visibilitychange', () => { if (siap && mau) document.hidden ? pemutar.pauseVideo() : pemutar.playVideo(); });
+}
