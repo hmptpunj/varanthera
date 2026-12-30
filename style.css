@@ -522,6 +522,10 @@ main,.kaki{overflow-x:clip}.kaki{overflow-y:visible}
 @media(prefers-reduced-motion:no-preference){.lagu.bunyi .lagu-piring{animation:putar 3.4s linear infinite}}
 @media(prefers-reduced-motion:reduce){.lagu-tombol,.lagu-kartu{transition-duration:.01s}}
 @keyframes putar{to{rotate:360deg}}
+/* pemutar ikut sembunyi saat digulir, muncul lagi bareng menu */
+.lagu{transition:top .5s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.5,0,.3,1)}
+.bar.tempel:not(.tampil):not(:has(:focus-visible))~.lagu:is(.bunyi,:not(.main)):not(:has(:focus-visible)){transform:translateY(-180px)}
+@media(prefers-reduced-motion:reduce){.lagu{transition-duration:.01s}}
 
 /* ---------- HP ---------- */
 /* di HP halaman selebar 1366 seperti laptop, jadi 100vw di sini = lebar layar HP. --u mengecil di HP pendek supaya semua muat */
